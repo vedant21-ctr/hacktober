@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { Menu, Search } from 'lucide-react';
 import { ApiStatusBadge } from './ApiStatusBadge';
 import { api } from '../../lib/api';
 import type { Repository } from '@decisionvault/shared/api';
@@ -11,95 +14,96 @@ interface AppHeaderProps {
   onSelectRepo?: (repoId: number | null) => void;
 }
 
+const labels: Record<string, string> = {
+  '/': 'Overview',
+  '/repositories': 'Repositories',
+  '/import': 'Import Repository',
+  '/decisions': 'Decision Explorer',
+  '/timeline': 'Decision Timeline',
+  '/evidence': 'Evidence Ledger',
+  '/relationships': 'Relationships',
+  '/code': 'Code Map',
+  '/sandbox': 'Proposal Sandbox',
+  '/prior-art': 'PR Simulation',
+  '/radar': 'Reopen Radar',
+  '/ask': 'Ask Assistant',
+  '/benchmark': 'Benchmarks',
+  '/status': 'System Status',
+};
+
 export function AppHeader({ onToggleSidebar, selectedRepoId, onSelectRepo }: AppHeaderProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [loadingRepos, setLoadingRepos] = useState(false);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     let mounted = true;
     setLoadingRepos(true);
     api
       .getRepositories()
-      .then((res) => {
-        if (mounted) setRepositories(res.items);
-      })
-      .catch(() => {
-        if (mounted) setRepositories([]);
-      })
-      .finally(() => {
-        if (mounted) setLoadingRepos(false);
-      });
-
+      .then((res) => mounted && setRepositories(res.items))
+      .catch(() => mounted && setRepositories([]))
+      .finally(() => mounted && setLoadingRepos(false));
     return () => {
       mounted = false;
     };
   }, []);
 
+  const baseLabel =
+    Object.entries(labels).find(([path]) => path !== '/' && pathname.startsWith(path))?.[1] ||
+    'Overview';
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    router.push(`/decisions?q=${encodeURIComponent(trimmed)}`);
+  }
+
   return (
-    <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-slate-800/60 bg-[#080c14]/80 px-4 md:px-6 backdrop-blur-md">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onToggleSidebar}
-          className="md:hidden text-slate-400 hover:text-slate-200 p-1.5 rounded-md hover:bg-slate-800/50 transition-colors"
-          aria-label="Open navigation menu"
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.75}
-              d="M4 6h16M4 12h16M4 18h16"
-            />
-          </svg>
-        </button>
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center gap-3 border-b border-[#272C38] bg-[#0B0D12]/95 px-4 backdrop-blur md:px-6">
+      <button
+        onClick={onToggleSidebar}
+        className="rounded-md p-2 text-slate-400 hover:bg-[#181C25] hover:text-slate-100 md:hidden"
+        aria-label="Open navigation"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
 
-        {/* Repository Selector */}
-        <div className="flex items-center gap-2.5">
-          <label
-            htmlFor="repo-select"
-            className="text-xs text-slate-400 font-medium hidden sm:inline"
-          >
-            Repository:
-          </label>
-          <div className="relative">
-            <select
-              id="repo-select"
-              value={selectedRepoId === null || selectedRepoId === undefined ? '' : selectedRepoId}
-              onChange={(e) => {
-                const val = e.target.value;
-                onSelectRepo?.(val === '' ? null : Number(val));
-              }}
-              className="appearance-none rounded-md border border-slate-800 bg-slate-900/80 pl-3 pr-8 py-1.5 text-xs text-slate-200 font-medium focus:border-emerald-500/80 focus:ring-1 focus:ring-emerald-500/40 focus:outline-none transition-colors"
-            >
-              <option value="">All Repositories</option>
-              {repositories.map((repo) => (
-                <option key={repo.id} value={repo.id}>
-                  {repo.fullName}
-                </option>
-              ))}
-              {repositories.length === 0 && !loadingRepos && (
-                <option disabled value="__empty">
-                  (No repos imported yet)
-                </option>
-              )}
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
+      <nav className="hidden min-w-[150px] items-center gap-2 text-xs lg:flex" aria-label="Breadcrumb">
+        <Link href="/" className="text-slate-500 hover:text-slate-300">Workspace</Link>
+        <span className="text-slate-700">/</span>
+        <span className="font-medium text-slate-200">{baseLabel}</span>
+      </nav>
 
-      <div className="flex items-center gap-3">
-        <ApiStatusBadge />
-      </div>
+      <form onSubmit={submitSearch} className="relative mx-auto w-full max-w-[420px]">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search decisions..."
+          aria-label="Global decision search"
+          className="h-9 w-full rounded-md border border-[#272C38] bg-[#11141B] pl-9 pr-16 text-xs text-slate-200 placeholder:text-slate-600 focus:border-indigo-500/60 focus:outline-none"
+        />
+        <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#272C38] px-1.5 py-0.5 font-mono text-[9px] text-slate-600">Enter</kbd>
+      </form>
+
+      <select
+        value={selectedRepoId ?? ''}
+        onChange={(event) => onSelectRepo?.(event.target.value ? Number(event.target.value) : null)}
+        className="hidden h-9 max-w-[180px] rounded-md border border-[#272C38] bg-[#11141B] px-3 text-xs text-slate-300 focus:border-indigo-500/60 focus:outline-none sm:block"
+        aria-label="Repository"
+      >
+        <option value="">All repositories</option>
+        {repositories.map((repo) => (
+          <option key={repo.id} value={repo.id}>{repo.fullName}</option>
+        ))}
+        {!loadingRepos && repositories.length === 0 && <option value="" disabled>No repositories</option>}
+      </select>
+
+      <ApiStatusBadge />
     </header>
   );
 }

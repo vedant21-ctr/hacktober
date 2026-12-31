@@ -1,20 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --font-display: 'Inter', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-  --background: #080c14;
+  --background: #0b0d12;
   --foreground: #f1f5f9;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1e293b #080c14;
+  scrollbar-color: #272c38 #0b0d12;
 }
 
 *::-webkit-scrollbar {
@@ -23,7 +23,7 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: #080c14;
+  background: #0b0d12;
 }
 
 *::-webkit-scrollbar-thumb {

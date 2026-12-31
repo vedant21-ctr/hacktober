@@ -1,47 +1,206 @@
 # DecisionVault
 
-> **Open Source Decision Intelligence and Knowledge Recovery**  
-> Built as a personal open-source project for recovering architectural history from codebases.
+> **Open Source Decision Intelligence and Knowledge Recovery**
+> A personal open-source project for recovering architectural history from codebases, maintained with contributions from Team Glitch.
 
----
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)
+![Next.js](https://img.shields.io/badge/Next.js-15-black)
+![SQLite](https://img.shields.io/badge/SQLite-FTS5-003B57)
+![Ollama](https://img.shields.io/badge/Ollama-local%20AI-white)
+
+DecisionVault recovers architectural decisions from GitHub discussions, links them to source evidence and code files, and helps engineers assess whether historical constraints still hold.
 
 > [!NOTE]
-> **CURRENT STATUS: Early Development (Contract Freeze, Testing Infrastructure & Runnable Scaffolds)**  
-> DecisionVault's data contracts, TypeScript types, Zod schemas, SQLite database structure with FTS5 triggers, Express server scaffold (`/api/status` live; deferred routes returning `501 NOT_IMPLEMENTED`), Next.js UI scaffold, and test suite are frozen and passing. End-to-end ingestion and live extraction pipelines are currently in progress. In offline/mock mode, the UI runs against frozen contract fixtures.
+> **Project status: Early development.** Shared API contracts, TypeScript and Zod schemas, the SQLite/FTS5 database, runnable Express and Next.js applications, and automated tests provide the current foundation. Some operations or provider integrations may remain unavailable or return `501 NOT_IMPLEMENTED`. Offline mock mode uses frozen contract fixtures.
 
----
+## Contents
 
-## Table of Contents
+- [The problem](#the-problem)
+- [Why engineering decisions matter](#why-engineering-decisions-matter)
+- [What DecisionVault provides](#what-decisionvault-provides)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [Installation](#installation)
+- [Environment variables](#environment-variables)
+- [Local AI setup](#local-ai-setup)
+- [Demo walkthrough](#demo-walkthrough)
+- [Commands and testing](#commands-and-testing)
+- [Current limitations](#current-limitations)
+- [Contributing](#contributing)
+- [Team and development credits](#team-and-development-credits)
+- [License](#license)
 
-1. [The Problem](#1-the-problem)
-2. [Why Undocumented Engineering Decisions Matter](#2-why-undocumented-engineering-decisions-matter)
-3. [What DecisionVault Does](#3-what-decisionvault-does)
-4. [How It Ingests Historical GitHub Discussions](#4-how-it-ingests-historical-github-discussions)
-5. [How Accepted & Rejected Alternatives Are Recovered](#5-how-accepted--rejected-alternatives-are-recovered)
-6. [How Original Evidence Is Verified (Evidence Lock)](#6-how-original-evidence-is-verified-evidence-lock)
-7. [How Decisions Connect to Source Code](#7-how-decisions-connect-to-source-code)
-8. [How Developers Receive Prior-Decision Warnings](#8-how-developers-receive-prior-decision-warnings)
-9. [Technology Stack & Local Gemma Runtime](#9-technology-stack--local-gemma-runtime)
-10. [Installation & Execution Guide](#10-installation--execution-guide)
-11. [Project Documentation & Architecture Links](#11-project-documentation--architecture-links)
-12. [Monorepo Layout](#12-monorepo-layout)
-13. [License & Disclosures](#13-license--disclosures)
+## The problem
 
----
+**Recover the engineering decisions nobody wrote down.**
 
-## 1. The Problem
+Large open-source and production codebases evolve through issues, pull requests and discussion threads. The code that ships captures the result, while the architectural deliberations, trade-offs, rejected designs and operational constraints behind it can remain scattered across closed discussions.
 
-**"Recover the engineering decisions nobody wrote down."**
+## Why engineering decisions matter
 
-Large-scale open-source and production codebases evolve across thousands of issues, pull requests, and discussion threads. While the final code is committed to Git, the architectural deliberations, trade-offs evaluated, rejected designs, and operational constraints that shaped the code remain scattered across closed threads.
+When engineering decisions are lost in discussion archives, teams face recurring costs:
 
----
+- **Relitigating past decisions:** Contributors propose designs that maintainers debated and rejected, requiring the same technical explanations again.
+- **Lost architectural rationale:** Engineers can no longer answer why a library was selected, a queue was designed synchronously, or a constraint was imposed.
+- **Accidental regressions:** Refactoring can remove safeguards or reintroduce architectural bottlenecks when their rationale lived only in an old issue.
+- **Wasted engineering effort:** Proposals can conflict with operational or compatibility constraints that were never captured in the code.
 
-## 2. Why Undocumented Engineering Decisions Matter
+DecisionVault provides a searchable, evidence-oriented view of that engineering history.
 
-When engineering decisions are not formalized or are lost in discussion archives, teams run into recurring friction:
+## What DecisionVault provides
 
-- **Relitigating Past Decisions:** Contributors continually open proposals or pull requests advocating designs that were debated and rejected years ago, forcing maintainers to re-explain the same technical reasons.
-- **Lost Architectural Rationale:** Months or years after a design is implemented, original authors move on and engineers can no longer answer: _Why was this library selected? Why was this synchronous queue preferred over an event bus? Why was this specific constraint imposed?_
-- **Accidental Regressions During Refactoring:** Developers modifying or modernizing code inadvertently remove safeguards or reintroduce architectural bottlenecks because the original constraint only lived in an old closed issue.
-- **Wasted Engineering Effort:** Developers spend days writing code for proposals that conflict with unwritten operational or compatibility constraints.
+- Repository ingestion and decision extraction jobs
+- FTS5-backed decision search and filtering
+- Decision dossiers with alternatives, evidence and relationships
+- Source and code-file mappings
+- Chronological decision timelines
+- Evidence verification status and original source links
+- Proposal, PR and diff prior-art analysis
+- Reopen Radar condition checks
+- Ask Assistant responses grounded in recovered records
+- Benchmark case execution and result review
+- SQLite, Express, Ollama and database health status
+- Clearly identified fictional demo repository seeding and reset controls
+
+Evidence verification is deterministic: normalized exact matches are classified as exact, sufficiently similar fuzzy matches as approximate, and quotes that cannot be substantiated remain unverified. The local LLM assists extraction and synthesis; it does not guarantee hallucination-free output.
+
+## Screenshots
+
+| Overview | System Status |
+|---|---|
+| ![DecisionVault overview](docs/screenshots/home_page.png) | ![System status](docs/screenshots/api_status.png) |
+
+Additional UI captures are available in [`docs/screenshots/`](docs/screenshots/).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    G[GitHub repository discussions] --> I[Express ingestion jobs]
+    I --> DB[(SQLite + FTS5)]
+    I --> E[Gemma extraction via Ollama]
+    E --> V[Deterministic Evidence Lock]
+    V --> DB
+    DB --> API[Typed Express API]
+    API --> UI[Next.js engineering workspace]
+    API --> C[Code and relationship mappings]
+    API --> R[Reopen Radar probes]
+```
+
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Backend | Node.js, Express, TypeScript, Zod |
+| Storage and search | SQLite with FTS5 |
+| Local AI | Ollama, Gemma 4 E4B |
+| Testing | Vitest, Playwright |
+| Package layout | npm workspaces |
+
+## Project structure
+
+```text
+apps/web/       Next.js frontend
+server/         Express API and background jobs
+shared/         Shared Zod schemas and TypeScript contracts
+tests/          Vitest contract and integration tests
+e2e/            Playwright browser tests
+fixtures/       Shared API fixtures
+docs/           Architecture and project documentation
+```
+
+## Installation
+
+Prerequisites: Node.js 20 or newer, npm 10 or newer, and optionally Ollama for local inference.
+
+```bash
+git clone https://github.com/vedant21-ctr/hacktober.git
+cd hacktober
+npm ci
+npm run build --workspace=@decisionvault/shared
+cp .env.example .env
+npm run dev
+```
+
+Open <http://localhost:3000>. The Express API runs on <http://localhost:4000>.
+
+## Environment variables
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Frontend API base URL | Same origin |
+| `NEXT_PUBLIC_API_MODE` | Set to `mock` to use frozen contract fixtures | Live API |
+| `LLM_MODE` | Inference mode | `replay` |
+| `OLLAMA_URL` | Ollama base URL | `http://localhost:11434` |
+| `OLLAMA_MODEL` | Local model name | `gemma4:e4b` |
+
+## Local AI setup
+
+Ollama is optional for development and replay workflows. For local model inference, install Ollama, then run:
+
+```bash
+ollama pull gemma4:e4b
+ollama serve
+```
+
+## Demo walkthrough
+
+1. Open `/import`.
+2. Seed the fictional `acme-inc/payment-service` demo repository.
+3. Confirm that demo data is identified as fictional.
+4. Explore `/decisions`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`.
+5. Use `/sandbox` or `/prior-art` to test proposal analysis.
+6. Reset demo data only after confirming the reset action.
+
+## Commands and testing
+
+```bash
+npm run dev
+npm run build
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+npm run seed:demo
+```
+
+Playwright requires its browser runtime:
+
+```bash
+npx playwright install
+```
+
+## Current limitations
+
+- Live GitHub ingestion and extraction depend on network access and applicable API limits.
+- Local Ollama inference depends on a compatible installed model and runtime.
+- Evidence verification helps assess whether a claim matches source text; it does not guarantee factual completeness.
+- Optional endpoints may depend on successful data extraction, repository mappings or provider support.
+- Replay and fictional demo data do not represent newly evaluated live repository performance.
+
+## Contributing
+
+1. Create a focused branch.
+2. Keep shared API changes synchronized with Zod contracts and server handlers.
+3. Add or update relevant Vitest coverage.
+4. Run typecheck, lint, tests and build before submitting.
+5. Do not commit secrets or environment-specific database files.
+
+## Team and development credits
+
+DecisionVault is maintained as an open-source project by its project owner, with contributions from Team **Glitch**:
+
+- Vedant Satbhai
+- Prajjwal Tripathi
+- Hrishabh Prajapati
+- Adil Mirza
+
+Development assistance disclosure: AI-assisted pair programming was used during implementation.
+
+## License
+
+DecisionVault is released under the [MIT License](LICENSE).

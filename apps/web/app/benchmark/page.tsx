@@ -35,38 +35,8 @@ export default function BenchmarkPage() {
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 501) {
         setApiNotice(true);
-        const referenceCases: BenchmarkCaseItem[] = [
-          {
-            id: 1,
-            name: 'PEP 572 — Assignment Expressions (Walrus Operator)',
-            pepNumber: 572,
-            goldCount: 5,
-            lastRun: {
-              runId: 101,
-              precision: 0.85,
-              recall: 0.8,
-              f1: 0.824,
-              reviewStatus: 'human_confirmed',
-              createdAt: new Date().toISOString(),
-            },
-          },
-          {
-            id: 2,
-            name: 'PEP 604 — Complementary syntax for typing.Union (X | Y)',
-            pepNumber: 604,
-            goldCount: 4,
-            lastRun: null,
-          },
-          {
-            id: 3,
-            name: 'PEP 484 — Type Hints Standard Architecture',
-            pepNumber: 484,
-            goldCount: 6,
-            lastRun: null,
-          },
-        ];
-        setCases(referenceCases);
-        setSelectedCase(referenceCases[0]);
+        setCases([]);
+        setSelectedCase(null);
       } else {
         setError(err instanceof Error ? err.message : 'Failed to load benchmark cases');
       }

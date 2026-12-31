@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { Repository, AskResponse, DecisionCard } from '@decisionvault/shared/api';
-import { api, ApiClientError } from '../lib/api';
+import { api } from '../lib/api';
 import {
   PageTitle,
   StatusBadge,
@@ -52,87 +52,16 @@ export default function AskDecisionVaultPage() {
     setRelatedDecisions([]);
 
     try {
-      try {
-        const res = await api.ask({
-          repoId: selectedRepoId,
-          question: query.trim(),
-        });
-        setResponse(res);
-      } catch (askErr) {
-        if (askErr instanceof ApiClientError && askErr.status === 501) {
-          setApiNotice(true);
-        }
-        await runGroundedAnswerSynthesis(selectedRepoId, query.trim());
-      }
+      const res = await api.ask({
+        repoId: selectedRepoId,
+        question: query.trim(),
+      });
+      setResponse(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to retrieve answer');
     } finally {
       setIsAsking(false);
     }
-  }
-
-  async function runGroundedAnswerSynthesis(repoId: number, query: string) {
-    const decisionsData = await api.getDecisions({ repoId, pageSize: 50 });
-    const queryTokens = query
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((t) => t.length > 2);
-
-    const scoredDecisions: { decision: DecisionCard; score: number }[] = [];
-
-    for (const dec of decisionsData.items) {
-      let score = 0;
-      const text = `${dec.title} ${dec.summary}`.toLowerCase();
-      queryTokens.forEach((token) => {
-        if (text.includes(token)) score += 1;
-      });
-      if (score > 0) {
-        scoredDecisions.push({ decision: dec, score });
-      }
-    }
-
-    scoredDecisions.sort((a, b) => b.score - a.score);
-    const topMatches = scoredDecisions.slice(0, 3).map((m) => m.decision);
-    setRelatedDecisions(topMatches);
-
-    const citations: AskResponse['citations'] = [];
-
-    for (const dec of topMatches) {
-      try {
-        const detail = await api.getDecisionDetail(dec.id);
-        if (detail.decisionEvidence.length > 0) {
-          citations.push({
-            decisionId: dec.id,
-            evidence: detail.decisionEvidence[0],
-          });
-        }
-        detail.alternatives.forEach((alt) => {
-          if (alt.evidence.length > 0 && citations.length < 4) {
-            citations.push({
-              decisionId: dec.id,
-              evidence: alt.evidence[0],
-            });
-          }
-        });
-      } catch {
-        // continue
-      }
-    }
-
-    let answerText = '';
-    if (topMatches.length > 0) {
-      const primary = topMatches[0];
-      answerText = `Based on recovered decision #${primary.id} ("${primary.title}"), the engineering team chose this implementation because: ${primary.summary}. This decision is recorded with ${Math.round(primary.confidence * 100)}% confidence and is backed by ${Math.round(primary.verifiedRatio * 100)}% Evidence Lock verification.`;
-    } else {
-      answerText =
-        'No directly grounded historical decision records match your question in this repository. All answers in DecisionVault are strictly tied to verified GitHub discussion evidence.';
-    }
-
-    setResponse({
-      answer: answerText,
-      insufficientEvidence: topMatches.length === 0,
-      citations,
-    });
   }
 
   return (

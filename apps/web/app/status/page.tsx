@@ -11,7 +11,7 @@ export default function SystemStatusPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastCheckTime, setLastCheckTime] = useState<Date>(new Date());
+  const [lastCheckTime, setLastCheckTime] = useState<Date | null>(null);
 
   useEffect(() => {
     loadStatus();
@@ -51,7 +51,7 @@ export default function SystemStatusPage() {
         actions={
           <div className="flex items-center gap-3">
             <span className="text-xs font-mono text-vault-text-dim">
-              Checked: {lastCheckTime.toLocaleTimeString()}
+              Checked: {lastCheckTime?.toLocaleTimeString() || 'Checking...'}
             </span>
             <button
               type="button"
