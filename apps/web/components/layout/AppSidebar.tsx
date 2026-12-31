@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Archive,
+  BookText,
   Braces,
   ChevronLeft,
   ChevronRight,
@@ -44,6 +45,7 @@ const groups = [
     label: 'Decision Intelligence',
     items: [
       { name: 'Decision Explorer', href: '/decisions', icon: Search },
+      { name: 'ADR Studio', href: '/adr-studio', icon: BookText },
       { name: 'Decision Timeline', href: '/timeline', icon: Timer },
       { name: 'Evidence Ledger', href: '/evidence', icon: ShieldCheck },
       { name: 'Relationships', href: '/relationships', icon: Network },
@@ -68,12 +70,7 @@ const groups = [
   },
 ];
 
-export function AppSidebar({
-  isOpen,
-  isCollapsed,
-  onToggleCollapse,
-  onClose,
-}: AppSidebarProps) {
+export function AppSidebar({ isOpen, isCollapsed, onToggleCollapse, onClose }: AppSidebarProps) {
   const pathname = usePathname();
   const width = isCollapsed ? 'md:w-[72px]' : 'md:w-[248px]';
 
@@ -86,12 +83,20 @@ export function AppSidebar({
           </span>
           {!isCollapsed && (
             <span className="min-w-0">
-              <span className="block text-sm font-semibold tracking-tight text-slate-100">DecisionVault</span>
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-slate-500">Engineering Intel</span>
+              <span className="block text-sm font-semibold tracking-tight text-slate-100">
+                DecisionVault
+              </span>
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                Engineering Intel
+              </span>
             </span>
           )}
         </Link>
-        <button onClick={onClose} className="ml-auto rounded-md p-2 text-slate-400 md:hidden" aria-label="Close navigation">
+        <button
+          onClick={onClose}
+          className="ml-auto rounded-md p-2 text-slate-400 md:hidden"
+          aria-label="Close navigation"
+        >
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -106,7 +111,10 @@ export function AppSidebar({
             )}
             <div className="space-y-1">
               {group.items.map((item) => {
-                const active = item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active =
+                  item.href === '/'
+                    ? pathname === '/'
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
                 return (
                   <Link
@@ -120,7 +128,9 @@ export function AppSidebar({
                         : 'border-transparent text-slate-400 hover:border-[#272C38] hover:bg-[#181C25] hover:text-slate-200'
                     } ${isCollapsed ? 'justify-center' : 'gap-3'}`}
                   >
-                    <Icon className={`h-4 w-4 flex-none ${active ? 'text-indigo-300' : 'text-slate-500 group-hover:text-slate-300'}`} />
+                    <Icon
+                      className={`h-4 w-4 flex-none ${active ? 'text-indigo-300' : 'text-slate-500 group-hover:text-slate-300'}`}
+                    />
                     {!isCollapsed && <span className="truncate">{item.name}</span>}
                   </Link>
                 );
@@ -131,15 +141,23 @@ export function AppSidebar({
       </nav>
 
       <div className="border-t border-[#272C38] p-3">
-        <div className={`rounded-lg border border-[#272C38] bg-[#181C25] ${isCollapsed ? 'p-2' : 'p-3'}`}>
-          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+        <div
+          className={`rounded-lg border border-[#272C38] bg-[#181C25] ${isCollapsed ? 'p-2' : 'p-3'}`}
+        >
+          <div
+            className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}
+          >
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             {!isCollapsed && (
-              <span className="ml-2 mr-auto text-[10px] font-semibold uppercase tracking-wider text-slate-400">Local runtime</span>
+              <span className="ml-2 mr-auto text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Local runtime
+              </span>
             )}
             {!isCollapsed && <span className="font-mono text-[10px] text-emerald-400">READY</span>}
           </div>
-          {!isCollapsed && <p className="mt-2 truncate font-mono text-xs text-slate-200">gemma4:e4b</p>}
+          {!isCollapsed && (
+            <p className="mt-2 truncate font-mono text-xs text-slate-200">gemma4:e4b</p>
+          )}
         </div>
       </div>
     </div>
@@ -147,10 +165,16 @@ export function AppSidebar({
 
   return (
     <>
-      <aside className={`hidden flex-none transition-[width] duration-200 md:block ${width}`}>{content}</aside>
+      <aside className={`hidden flex-none transition-[width] duration-200 md:block ${width}`}>
+        {content}
+      </aside>
       {isOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <button className="absolute inset-0 bg-black/70" onClick={onClose} aria-label="Close navigation overlay" />
+          <button
+            className="absolute inset-0 bg-black/70"
+            onClick={onClose}
+            aria-label="Close navigation overlay"
+          />
           <aside className="relative h-full w-[248px]">{content}</aside>
         </div>
       )}
@@ -160,7 +184,11 @@ export function AppSidebar({
         style={{ left: isCollapsed ? 60 : 236 }}
         aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+        {isCollapsed ? (
+          <ChevronRight className="h-3.5 w-3.5" />
+        ) : (
+          <ChevronLeft className="h-3.5 w-3.5" />
+        )}
       </button>
     </>
   );
