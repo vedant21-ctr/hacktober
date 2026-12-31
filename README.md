@@ -1,6 +1,7 @@
 # DecisionVault
 
-**Engineering Decision Intelligence & Knowledge Recovery**
+> **Open Source Decision Intelligence and Knowledge Recovery**
+> A personal open-source project for recovering architectural history from codebases, maintained with contributions from Team Glitch.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)
@@ -10,26 +11,61 @@
 
 DecisionVault recovers architectural decisions from GitHub discussions, links them to source evidence and code files, and helps engineers assess whether historical constraints still hold.
 
-## Why it exists
+> [!NOTE]
+> **Project status: Early development.** Shared API contracts, TypeScript and Zod schemas, the SQLite/FTS5 database, runnable Express and Next.js applications, and automated tests provide the current foundation. Some operations or provider integrations may remain unavailable or return `501 NOT_IMPLEMENTED`. Offline mock mode uses frozen contract fixtures.
 
-Engineering rationale is often scattered across issues, pull requests and discussion threads. When the original context disappears, teams can relitigate rejected designs or introduce changes that conflict with historical constraints.
+## Contents
+
+- [The problem](#the-problem)
+- [Why engineering decisions matter](#why-engineering-decisions-matter)
+- [What DecisionVault provides](#what-decisionvault-provides)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [Installation](#installation)
+- [Environment variables](#environment-variables)
+- [Local AI setup](#local-ai-setup)
+- [Demo walkthrough](#demo-walkthrough)
+- [Commands and testing](#commands-and-testing)
+- [Current limitations](#current-limitations)
+- [Contributing](#contributing)
+- [Team and development credits](#team-and-development-credits)
+- [License](#license)
+
+## The problem
+
+**Recover the engineering decisions nobody wrote down.**
+
+Large open-source and production codebases evolve through issues, pull requests and discussion threads. The code that ships captures the result, while the architectural deliberations, trade-offs, rejected designs and operational constraints behind it can remain scattered across closed discussions.
+
+## Why engineering decisions matter
+
+When engineering decisions are lost in discussion archives, teams face recurring costs:
+
+- **Relitigating past decisions:** Contributors propose designs that maintainers debated and rejected, requiring the same technical explanations again.
+- **Lost architectural rationale:** Engineers can no longer answer why a library was selected, a queue was designed synchronously, or a constraint was imposed.
+- **Accidental regressions:** Refactoring can remove safeguards or reintroduce architectural bottlenecks when their rationale lived only in an old issue.
+- **Wasted engineering effort:** Proposals can conflict with operational or compatibility constraints that were never captured in the code.
 
 DecisionVault provides a searchable, evidence-oriented view of that engineering history.
 
-## What it provides
+## What DecisionVault provides
 
 - Repository ingestion and decision extraction jobs
 - FTS5-backed decision search and filtering
 - Decision dossiers with alternatives, evidence and relationships
 - Source and code-file mappings
 - Chronological decision timelines
-- Evidence verification status and source links
+- Evidence verification status and original source links
 - Proposal, PR and diff prior-art analysis
 - Reopen Radar condition checks
-- Grounded Ask Assistant responses
+- Ask Assistant responses grounded in recovered records
 - Benchmark case execution and result review
 - SQLite, Express, Ollama and database health status
-- Fictional demo repository seeding and reset controls
+- Clearly identified fictional demo repository seeding and reset controls
+
+Evidence verification is deterministic: normalized exact matches are classified as exact, sufficiently similar fuzzy matches as approximate, and quotes that cannot be substantiated remain unverified. The local LLM assists extraction and synthesis; it does not guarantee hallucination-free output.
 
 ## Screenshots
 
@@ -54,15 +90,13 @@ flowchart LR
     API --> R[Reopen Radar probes]
 ```
 
-Evidence verification is deterministic: normalized exact matches are marked exact, sufficiently similar fuzzy matches are marked approximate, and quotes that cannot be substantiated remain unverified. The local LLM assists extraction and synthesis; it does not guarantee hallucination-free output.
-
 ## Technology stack
 
 | Area | Technology |
 |---|---|
 | Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
 | Backend | Node.js, Express, TypeScript, Zod |
-| Storage | SQLite with FTS5 |
+| Storage and search | SQLite with FTS5 |
 | Local AI | Ollama, Gemma 4 E4B |
 | Testing | Vitest, Playwright |
 | Package layout | npm workspaces |
@@ -81,7 +115,7 @@ docs/           Architecture and project documentation
 
 ## Installation
 
-Prerequisites: Node.js 20 or newer, npm 10 or newer, and optionally Ollama for live inference.
+Prerequisites: Node.js 20 or newer, npm 10 or newer, and optionally Ollama for local inference.
 
 ```bash
 git clone https://github.com/vedant21-ctr/hacktober.git
@@ -92,19 +126,21 @@ cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:3000>. The API runs on <http://localhost:4000>.
+Open <http://localhost:3000>. The Express API runs on <http://localhost:4000>.
 
 ## Environment variables
 
 | Variable | Purpose | Default |
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | Frontend API base URL | Same origin |
-| `NEXT_PUBLIC_API_MODE` | Set to `mock` for frozen contract fixtures | Live API |
-| `LLM_MODE` | Extraction inference mode | `replay` |
-| `OLLAMA_URL` | Local Ollama base URL | `http://localhost:11434` |
+| `NEXT_PUBLIC_API_MODE` | Set to `mock` to use frozen contract fixtures | Live API |
+| `LLM_MODE` | Inference mode | `replay` |
+| `OLLAMA_URL` | Ollama base URL | `http://localhost:11434` |
 | `OLLAMA_MODEL` | Local model name | `gemma4:e4b` |
 
-Example model setup:
+## Local AI setup
+
+Ollama is optional for development and replay workflows. For local model inference, install Ollama, then run:
 
 ```bash
 ollama pull gemma4:e4b
@@ -115,12 +151,12 @@ ollama serve
 
 1. Open `/import`.
 2. Seed the fictional `acme-inc/payment-service` demo repository.
-3. Confirm that demo data is clearly identified as fictional.
+3. Confirm that demo data is identified as fictional.
 4. Explore `/decisions`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`.
 5. Use `/sandbox` or `/prior-art` to test proposal analysis.
-6. Reset demo data only after confirming the reset dialog.
+6. Reset demo data only after confirming the reset action.
 
-## Available commands
+## Commands and testing
 
 ```bash
 npm run dev
@@ -132,17 +168,7 @@ npm run test:e2e
 npm run seed:demo
 ```
 
-## Testing
-
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run test:e2e
-```
-
-Playwright also requires its browser runtime:
+Playwright requires its browser runtime:
 
 ```bash
 npx playwright install
@@ -150,11 +176,11 @@ npx playwright install
 
 ## Current limitations
 
-- Live GitHub ingestion and extraction depend on network access and available API credentials or limits.
+- Live GitHub ingestion and extraction depend on network access and applicable API limits.
 - Local Ollama inference depends on a compatible installed model and runtime.
-- Evidence verification reduces unsupported claims but is not a guarantee of factual completeness.
-- Some optional endpoints may depend on successful data extraction or repository mappings.
-- Replay and demo modes do not represent newly evaluated live repository performance.
+- Evidence verification helps assess whether a claim matches source text; it does not guarantee factual completeness.
+- Optional endpoints may depend on successful data extraction, repository mappings or provider support.
+- Replay and fictional demo data do not represent newly evaluated live repository performance.
 
 ## Contributing
 
@@ -164,9 +190,9 @@ npx playwright install
 4. Run typecheck, lint, tests and build before submitting.
 5. Do not commit secrets or environment-specific database files.
 
-## Team
+## Team and development credits
 
-Team **Glitch**
+DecisionVault is maintained as an open-source project by its project owner, with contributions from Team **Glitch**:
 
 - Vedant Satbhai
 - Prajjwal Tripathi
