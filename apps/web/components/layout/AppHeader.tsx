@@ -19,6 +19,7 @@ const labels: Record<string, string> = {
   '/repositories': 'Repositories',
   '/import': 'Import Repository',
   '/decisions': 'Decision Explorer',
+  '/adr-studio': 'ADR Studio',
   '/timeline': 'Decision Timeline',
   '/evidence': 'Evidence Ledger',
   '/relationships': 'Relationships',
@@ -72,8 +73,13 @@ export function AppHeader({ onToggleSidebar, selectedRepoId, onSelectRepo }: App
         <Menu className="h-5 w-5" />
       </button>
 
-      <nav className="hidden min-w-[150px] items-center gap-2 text-xs lg:flex" aria-label="Breadcrumb">
-        <Link href="/" className="text-slate-500 hover:text-slate-300">Workspace</Link>
+      <nav
+        className="hidden min-w-[150px] items-center gap-2 text-xs lg:flex"
+        aria-label="Breadcrumb"
+      >
+        <Link href="/" className="text-slate-500 hover:text-slate-300">
+          Workspace
+        </Link>
         <span className="text-slate-700">/</span>
         <span className="font-medium text-slate-200">{baseLabel}</span>
       </nav>
@@ -87,7 +93,9 @@ export function AppHeader({ onToggleSidebar, selectedRepoId, onSelectRepo }: App
           aria-label="Global decision search"
           className="h-9 w-full rounded-md border border-[#272C38] bg-[#11141B] pl-9 pr-16 text-xs text-slate-200 placeholder:text-slate-600 focus:border-indigo-500/60 focus:outline-none"
         />
-        <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#272C38] px-1.5 py-0.5 font-mono text-[9px] text-slate-600">Enter</kbd>
+        <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-[#272C38] px-1.5 py-0.5 font-mono text-[9px] text-slate-600">
+          Enter
+        </kbd>
       </form>
 
       <select
@@ -98,9 +106,15 @@ export function AppHeader({ onToggleSidebar, selectedRepoId, onSelectRepo }: App
       >
         <option value="">All repositories</option>
         {repositories.map((repo) => (
-          <option key={repo.id} value={repo.id}>{repo.fullName}</option>
+          <option key={repo.id} value={repo.id}>
+            {repo.fullName}
+          </option>
         ))}
-        {!loadingRepos && repositories.length === 0 && <option value="" disabled>No repositories</option>}
+        {!loadingRepos && repositories.length === 0 && (
+          <option value="" disabled>
+            No repositories
+          </option>
+        )}
       </select>
 
       <ApiStatusBadge />

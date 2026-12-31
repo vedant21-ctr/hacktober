@@ -27,6 +27,7 @@ DecisionVault recovers architectural decisions from GitHub discussions, links th
 - [Environment variables](#environment-variables)
 - [Local AI setup](#local-ai-setup)
 - [Demo walkthrough](#demo-walkthrough)
+- [ADR Studio](#adr-studio)
 - [Commands and testing](#commands-and-testing)
 - [Current limitations](#current-limitations)
 - [Contributing](#contributing)
@@ -55,6 +56,7 @@ DecisionVault provides a searchable, evidence-oriented view of that engineering 
 - Repository ingestion and decision extraction jobs
 - FTS5-backed decision search and filtering
 - Decision dossiers with alternatives, evidence and relationships
+- ADR Studio for deterministic, editable architecture decision records and Markdown, PDF and JSON exports
 - Source and code-file mappings
 - Chronological decision timelines
 - Evidence verification status and original source links
@@ -69,8 +71,8 @@ Evidence verification is deterministic: normalized exact matches are classified 
 
 ## Screenshots
 
-| Overview | System Status |
-|---|---|
+| Overview                                                  | System Status                                     |
+| --------------------------------------------------------- | ------------------------------------------------- |
 | ![DecisionVault overview](docs/screenshots/home_page.png) | ![System status](docs/screenshots/api_status.png) |
 
 Additional UI captures are available in [`docs/screenshots/`](docs/screenshots/).
@@ -92,14 +94,14 @@ flowchart LR
 
 ## Technology stack
 
-| Area | Technology |
-|---|---|
-| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS |
-| Backend | Node.js, Express, TypeScript, Zod |
-| Storage and search | SQLite with FTS5 |
-| Local AI | Ollama, Gemma 4 E4B |
-| Testing | Vitest, Playwright |
-| Package layout | npm workspaces |
+| Area               | Technology                                          |
+| ------------------ | --------------------------------------------------- |
+| Frontend           | Next.js App Router, React, TypeScript, Tailwind CSS |
+| Backend            | Node.js, Express, TypeScript, Zod                   |
+| Storage and search | SQLite with FTS5                                    |
+| Local AI           | Ollama, Gemma 4 E4B                                 |
+| Testing            | Vitest, Playwright                                  |
+| Package layout     | npm workspaces                                      |
 
 ## Project structure
 
@@ -130,13 +132,13 @@ Open <http://localhost:3000>. The Express API runs on <http://localhost:4000>.
 
 ## Environment variables
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Frontend API base URL | Same origin |
-| `NEXT_PUBLIC_API_MODE` | Set to `mock` to use frozen contract fixtures | Live API |
-| `LLM_MODE` | Inference mode | `replay` |
-| `OLLAMA_URL` | Ollama base URL | `http://localhost:11434` |
-| `OLLAMA_MODEL` | Local model name | `gemma4:e4b` |
+| Variable               | Purpose                                       | Default                  |
+| ---------------------- | --------------------------------------------- | ------------------------ |
+| `NEXT_PUBLIC_API_URL`  | Frontend API base URL                         | Same origin              |
+| `NEXT_PUBLIC_API_MODE` | Set to `mock` to use frozen contract fixtures | Live API                 |
+| `LLM_MODE`             | Inference mode                                | `replay`                 |
+| `OLLAMA_URL`           | Ollama base URL                               | `http://localhost:11434` |
+| `OLLAMA_MODEL`         | Local model name                              | `gemma4:e4b`             |
 
 ## Local AI setup
 
@@ -155,6 +157,16 @@ ollama serve
 4. Explore `/decisions`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`.
 5. Use `/sandbox` or `/prior-art` to test proposal analysis.
 6. Reset demo data only after confirming the reset action.
+
+## ADR Studio
+
+ADR Studio creates an editable Architecture Decision Record from an existing recovered decision. Open `/adr-studio`, choose a repository and decision, adjust the title and document sections, then select **Generate ADR**. From a decision detail page, use **Generate ADR** to open the workspace with that decision selected.
+
+The document is generated deterministically from the decision detail API; ADR Studio does not use AI or add inferred rationale. Recovered summaries and extracted conditions are labelled as such, only stored verified quotations receive a verified badge, and undocumented dates, consequences, evidence or code mappings are called out instead of fabricated. Editing Markdown is local to the draft and never changes the recovered decision or its evidence. Use **Reset** to confirm and discard local edits.
+
+Use the export controls to download `.md`, `.pdf` (with source links), or `.json` (including decision metadata and separately classified verified and unverified evidence). Filenames include the ADR identifier and a title slug.
+
+The [generated ADR example](docs/examples/ADR-0001-postgresql-for-acid-transaction-isolation.md) was produced from decision #1 in the fictional `acme-inc/payment-service` demo repository using the same deterministic generator.
 
 ## Commands and testing
 
