@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#080c14] text-slate-100 antialiased flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-200">
+      <body className="flex min-h-screen flex-col bg-[#0B0D12] font-sans text-slate-100 antialiased selection:bg-indigo-500/25 selection:text-indigo-100">
         {isMockMode && (
           <div
             data-testid="mock-data-banner"

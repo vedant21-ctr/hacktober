@@ -10,17 +10,20 @@ interface ShellProps {
 
 export function Shell({ children }: ShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedRepoId, setSelectedRepoId] = useState<number | null>(null);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#080c14] text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-[#0B0D12] text-slate-100">
       <AppSidebar
         isOpen={sidebarOpen}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         onClose={() => setSidebarOpen(false)}
         selectedRepoId={selectedRepoId}
         onSelectRepo={setSelectedRepoId}
       />
-      <div className="flex flex-1 flex-col overflow-y-auto min-w-0 bg-[#080c14]">
+      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-[#0B0D12]">
         <AppHeader
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
           selectedRepoId={selectedRepoId}

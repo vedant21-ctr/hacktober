@@ -30,18 +30,10 @@ test.describe('DecisionVault Phase 1/2A E2E Verification', () => {
     // Page title and branding
     await expect(page).toHaveTitle(/DecisionVault/);
     const heading = page.locator('h1');
-    await expect(heading).toContainText('DecisionVault');
+    await expect(heading).toContainText('Overview');
 
-    // Phase 1 badge
-    const badge = page.getByText('Phase 1: Contract Freeze & Runnable Scaffold');
-    await expect(badge).toBeVisible();
-
-    // Verification of contract freeze message
-    await expect(page.getByText('Contract Freeze Active')).toBeVisible();
-
-    // Verify footer team information
-    const footer = page.locator('footer');
-    await expect(footer).toContainText('Team Glitch');
+    await expect(page.getByText('Explore decisions')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Import repository', exact: true })).toBeVisible();
   });
 
   test('import page renders repository form, status badges, and repository table', async ({
@@ -65,8 +57,8 @@ test.describe('DecisionVault Phase 1/2A E2E Verification', () => {
     const response = await page.goto('/non-existent-page-test');
     expect(response?.status()).toBe(404);
 
-    const heading = page.locator('h2');
+    const heading = page.locator('h1');
     await expect(heading).toContainText('404');
-    await expect(page.getByText('The requested page does not exist.')).toBeVisible();
+    await expect(page.getByText('The requested URL was not found')).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
   useParams: () => ({ id: '12' }),
+  useRouter: () => ({ push: () => {} }),
 }));
 
 import { AppSidebar } from '../apps/web/components/layout/AppSidebar';
@@ -40,12 +41,17 @@ import type {
 describe('Frontend Shell & Layout Components', () => {
   it('renders AppSidebar with required navigation links', () => {
     const html = renderToStaticMarkup(
-      React.createElement(AppSidebar, { isOpen: false, onClose: () => {} }),
+      React.createElement(AppSidebar, {
+        isOpen: false,
+        isCollapsed: false,
+        onToggleCollapse: () => {},
+        onClose: () => {},
+      }),
     );
     expect(html).toContain('Overview');
     expect(html).toContain('Decision Explorer');
     expect(html).toContain('Import Repository');
-    expect(html).toContain('Prior-Decision Warning');
+    expect(html).toContain('Proposal Sandbox');
     expect(html).toContain('gemma4:e4b');
   });
 
@@ -53,8 +59,8 @@ describe('Frontend Shell & Layout Components', () => {
     const html = renderToStaticMarkup(
       React.createElement(AppHeader, { onToggleSidebar: () => {} }),
     );
-    expect(html).toContain('Repository:');
-    expect(html).toContain('All Repositories');
+    expect(html).toContain('Repository');
+    expect(html).toContain('All repositories');
   });
 
   it('renders Shell wrapping child content', () => {

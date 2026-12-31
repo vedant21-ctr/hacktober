@@ -25,6 +25,7 @@ export default function CodeExplorerPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [selectedFile, setSelectedFile] = useState<FileWithDecisions | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [apiNotice, setApiNotice] = useState(false);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export default function CodeExplorerPage() {
           decisions: [],
         }));
         setFiles(mappedFiles);
-        if (mappedFiles.length > 0) setSelectedFile(mappedFiles[0]);
+        if (mappedFiles.length > 0) void inspectFile(mappedFiles[0]);
       } catch (treeErr) {
         if (treeErr instanceof ApiClientError && treeErr.status === 501) {
           setApiNotice(true);
@@ -109,7 +110,30 @@ export default function CodeExplorerPage() {
 
     const fileList = Array.from(fileMap.values()).sort((a, b) => b.decisionCount - a.decisionCount);
     setFiles(fileList);
-    if (fileList.length > 0) setSelectedFile(fileList[0]);
+    if (fileList.length > 0) void inspectFile(fileList[0]);
+  }
+
+  async function inspectFile(file: FileWithDecisions) {
+    setSelectedFile(file);
+    if (!selectedRepoId) return;
+    setDetailLoading(true);
+    try {
+      const detail = await api.getCodeWhy(selectedRepoId, file.currentPath || file.path);
+      setSelectedFile({
+        ...file,
+        decisionCount: detail.decisions.length,
+        decisions: detail.decisions.map((decision, index) => ({
+          decision,
+          linkKind: detail.links[index]?.linkKind || 'mentioned',
+          basis: detail.links[index]?.basis || 'Linked by repository code mapping',
+          commitSha: detail.links[index]?.commitSha,
+        })),
+      });
+    } catch {
+      // Preserve the mapped file summary if the dedicated detail endpoint is unavailable.
+    } finally {
+      setDetailLoading(false);
+    }
   }
 
   const filteredFiles = files.filter((f) => f.path.toLowerCase().includes(search.toLowerCase()));
@@ -216,7 +240,7 @@ export default function CodeExplorerPage() {
                   <button
                     key={file.path}
                     type="button"
-                    onClick={() => setSelectedFile(file)}
+                    onClick={() => void inspectFile(file)}
                     className={`w-full text-left p-2.5 rounded-md transition-colors text-xs flex items-center justify-between border ${
                       isSelected
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
@@ -256,6 +280,7 @@ export default function CodeExplorerPage() {
                 <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
                   Selected File
                 </div>
+                {detailLoading && <div className="mb-2 text-[10px] text-indigo-300">Loading governing decisions...</div>}
                 <h2 className="text-base font-semibold font-mono text-slate-100 break-all">
                   {selectedFile.path}
                 </h2>

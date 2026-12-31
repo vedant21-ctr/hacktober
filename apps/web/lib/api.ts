@@ -2,6 +2,26 @@ import {
   AskRequest,
   AskResponse,
   AskResponseSchema,
+  BenchmarkCasesResponse,
+  BenchmarkCasesResponseSchema,
+  BenchmarkConfirmRequest,
+  BenchmarkConfirmResponse,
+  BenchmarkConfirmResponseSchema,
+  BenchmarkRun,
+  BenchmarkRunRequest,
+  BenchmarkRunAcceptedResponse,
+  BenchmarkRunAcceptedResponseSchema,
+  BenchmarkRunSchema,
+  CodeTreeResponse,
+  CodeTreeResponseSchema,
+  CodeWhyResponse,
+  CodeWhyResponseSchema,
+  DemoResetResponse,
+  DemoResetResponseSchema,
+  DemoSeedResponse,
+  DemoSeedResponseSchema,
+  DemoStatusResponse,
+  DemoStatusResponseSchema,
   DecisionsQuery,
   DecisionsResponse,
   DecisionsResponseSchema,
@@ -19,10 +39,19 @@ import {
   PriorArtReport,
   PriorArtReportSchema,
   PriorArtRequest,
+  RadarRecheckRequest,
+  RadarResponse,
+  RadarResponseSchema,
+  RelationshipsResponse,
+  RelationshipsResponseSchema,
   RepositoriesResponse,
   RepositoriesResponseSchema,
+  SourceDetailResponse,
+  SourceDetailResponseSchema,
   StatusResponse,
   StatusResponseSchema,
+  TimelineResponse,
+  TimelineResponseSchema,
 } from '@decisionvault/shared/api';
 
 // Optional fixtures for offline contract verification mode
@@ -136,7 +165,12 @@ export const api = {
     return OverviewResponseSchema.parse(data);
   },
 
-  async getDecisions(query?: DecisionsQuery): Promise<DecisionsResponse> {
+  async getDecisions(
+    query?: Omit<DecisionsQuery, 'page' | 'pageSize'> & {
+      page?: number;
+      pageSize?: number;
+    },
+  ): Promise<DecisionsResponse> {
     if (isMockMode) {
       return DecisionsResponseSchema.parse(decisionsListFixture);
     }
@@ -188,6 +222,113 @@ export const api = {
     }
     const data = await request<unknown>(`/api/sandbox/reports/${id}`);
     return PriorArtReportSchema.parse(data);
+  },
+
+  async extract(data: ExtractRequest): Promise<JobAcceptedResponse> {
+    const res = await request<unknown>('/api/extract', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return JobAcceptedResponseSchema.parse(res);
+  },
+
+  async ask(data: AskRequest): Promise<AskResponse> {
+    const res = await request<unknown>('/api/ask', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return AskResponseSchema.parse(res);
+  },
+
+  async getCodeTree(repoId: number): Promise<CodeTreeResponse> {
+    const data = await request<unknown>(`/api/code/tree?repoId=${repoId}`);
+    return CodeTreeResponseSchema.parse(data);
+  },
+
+  async getCodeWhy(repoId: number, path: string): Promise<CodeWhyResponse> {
+    const params = new URLSearchParams({ repoId: String(repoId), path });
+    const data = await request<unknown>(`/api/code/why?${params.toString()}`);
+    return CodeWhyResponseSchema.parse(data);
+  },
+
+  async getRadar(repoId?: number, state?: string): Promise<RadarResponse> {
+    const params = new URLSearchParams();
+    if (repoId) params.set('repoId', String(repoId));
+    if (state) params.set('state', state);
+    const qs = params.toString();
+    const data = await request<unknown>(`/api/radar${qs ? `?${qs}` : ''}`);
+    return RadarResponseSchema.parse(data);
+  },
+
+  async recheckRadar(data: RadarRecheckRequest): Promise<RadarResponse> {
+    const res = await request<unknown>('/api/radar/recheck', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return RadarResponseSchema.parse(res);
+  },
+
+  async getTimeline(decisionId: number): Promise<TimelineResponse> {
+    const data = await request<unknown>(`/api/timeline/${decisionId}`);
+    return TimelineResponseSchema.parse(data);
+  },
+
+  async getRelationships(decisionId: number): Promise<RelationshipsResponse> {
+    const data = await request<unknown>(`/api/relationships?decisionId=${decisionId}`);
+    return RelationshipsResponseSchema.parse(data);
+  },
+
+  async getSource(id: number): Promise<SourceDetailResponse> {
+    const data = await request<unknown>(`/api/sources/${id}`);
+    return SourceDetailResponseSchema.parse(data);
+  },
+
+  async getBenchmarkCases(): Promise<BenchmarkCasesResponse> {
+    const data = await request<unknown>('/api/benchmark/cases');
+    return BenchmarkCasesResponseSchema.parse(data);
+  },
+
+  async runBenchmark(data: BenchmarkRunRequest): Promise<BenchmarkRunAcceptedResponse> {
+    const res = await request<unknown>('/api/benchmark/run', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return BenchmarkRunAcceptedResponseSchema.parse(res);
+  },
+
+  async getBenchmarkRun(id: number): Promise<BenchmarkRun> {
+    const data = await request<unknown>(`/api/benchmark/runs/${id}`);
+    return BenchmarkRunSchema.parse(data);
+  },
+
+  async confirmBenchmark(
+    id: number,
+    data: BenchmarkConfirmRequest,
+  ): Promise<BenchmarkConfirmResponse> {
+    const res = await request<unknown>(`/api/benchmark/runs/${id}/confirm`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return BenchmarkConfirmResponseSchema.parse(res);
+  },
+
+  async getDemoStatus(): Promise<DemoStatusResponse> {
+    const data = await request<unknown>('/api/demo/status');
+    return DemoStatusResponseSchema.parse(data);
+  },
+
+  async seedDemo(): Promise<DemoSeedResponse> {
+    const res = await request<unknown>('/api/demo/seed', { method: 'POST' });
+    return DemoSeedResponseSchema.parse(res);
+  },
+
+  async resetDemo(): Promise<DemoResetResponse> {
+    const res = await request<unknown>('/api/demo/reset', { method: 'POST' });
+    return DemoResetResponseSchema.parse(res);
+  },
+
+  getDecisionDetail(id: number): Promise<DecisionDetail> {
+    return this.getDecision(id);
   },
 
   // Fixture providers for review and fallback preview

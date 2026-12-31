@@ -11,10 +11,9 @@ import PriorArtPage from '../apps/web/app/prior-art/page';
 describe('Frontend Component State & Scaffold Verification', () => {
   it('renders HomePage without fabricated metrics or fake decision counts', () => {
     const html = renderToStaticMarkup(React.createElement(HomePage));
-    expect(html).toContain('DecisionVault');
-    expect(html).toContain('Local AI Architecture');
-    expect(html).toContain('gemma4:e4b');
-    expect(html).toContain('Phase 3B: Gemma 4 E4B Decision Extraction');
+    expect(html).toContain('Overview');
+    expect(html).toContain('Explore decisions');
+    expect(html).toContain('Import repository');
   });
 
   it('renders DecisionsPage with filters and search inputs', () => {
