@@ -448,6 +448,7 @@ describe('Express Server API', () => {
     const res = await request(app).get(`/api/decisions/${decId}`);
     expect(res.status).toBe(200);
     expect(res.body.id).toBe(decId);
+    expect(res.body.repoId).toBe(repoId);
     expect(res.body.title).toBe('Use Hooks');
     expect(res.body.status).toBe('accepted');
     expect(res.body.decisionEvidence).toHaveLength(1);
@@ -455,6 +456,10 @@ describe('Express Server API', () => {
     expect(res.body.alternatives).toHaveLength(1);
     expect(res.body.alternatives[0].name).toBe('React Hooks');
     expect(res.body.confidenceParts).toEqual({ coverage: 1, statement: 1, reasonCoverage: 1 });
+
+    const listRes = await request(app).get(`/api/decisions?repoId=${repoId}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.items[0].repoId).toBe(repoId);
   });
 
   it('POST /api/ask validates input, searches decisions, and returns grounded answer', async () => {

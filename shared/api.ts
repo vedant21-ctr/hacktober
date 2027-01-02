@@ -157,6 +157,7 @@ export type Alternative = z.infer<typeof AlternativeSchema>;
 
 export const DecisionCardSchema = z.object({
   id: z.number().int(),
+  repoId: z.number().int().nullable().optional(),
   title: z.string(),
   status: z.enum(decisionStatusValues),
   lifecycle: z.enum(lifecycleValues),

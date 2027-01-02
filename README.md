@@ -56,6 +56,7 @@ DecisionVault provides a searchable, evidence-oriented view of that engineering 
 - Repository ingestion and decision extraction jobs
 - FTS5-backed decision search and filtering
 - Decision dossiers with alternatives, evidence and relationships
+- Decision Comparison Studio for comparing two or three recovered decisions side by side, with source-linked Markdown export
 - ADR Studio for deterministic, editable architecture decision records and Markdown, PDF and JSON exports
 - Source and code-file mappings
 - Chronological decision timelines
@@ -154,7 +155,7 @@ ollama serve
 1. Open `/import`.
 2. Seed the fictional `acme-inc/payment-service` demo repository.
 3. Confirm that demo data is identified as fictional.
-4. Explore `/decisions`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`.
+4. Explore `/decisions`, `/compare`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`. In Decision Comparison Studio, choose a repository, search for two or three decisions, and compare their recovered status, confidence, evidence verification, alternatives, constraints and linked files. Export the comparison as Markdown.
 5. Use `/sandbox` or `/prior-art` to test proposal analysis.
 6. Reset demo data only after confirming the reset action.
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import type { DecisionCard, DecisionDetail, Repository } from '@decisionvault/shared/api';
 
 export default function DecisionsPage() {
@@ -294,6 +295,13 @@ export default function DecisionsPage() {
                         {Math.round(dec.verifiedRatio * 100)}%
                       </span>
                     </span>
+                    <Link
+                      href={`/compare?${selectedRepoId || dec.repoId ? `repoId=${encodeURIComponent(String(selectedRepoId || dec.repoId))}&` : ''}decisionId=${dec.id}`}
+                      onClick={(event) => event.stopPropagation()}
+                      className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 font-sans font-medium text-indigo-200 hover:border-indigo-400/50 hover:text-white"
+                    >
+                      Compare
+                    </Link>
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0 pt-0.5">
