@@ -27,6 +27,7 @@ DecisionVault recovers architectural decisions from GitHub discussions, links th
 - [Environment variables](#environment-variables)
 - [Local AI setup](#local-ai-setup)
 - [Demo walkthrough](#demo-walkthrough)
+- [My Workspace](#my-workspace)
 - [ADR Studio](#adr-studio)
 - [Commands and testing](#commands-and-testing)
 - [Current limitations](#current-limitations)
@@ -57,6 +58,7 @@ DecisionVault provides a searchable, evidence-oriented view of that engineering 
 - FTS5-backed decision search and filtering
 - Decision dossiers with alternatives, evidence and relationships
 - Decision Comparison Studio for comparing two or three recovered decisions side by side, with source-linked Markdown export
+- My Workspace for browser-local bookmarks, collections, personal notes, recently viewed decisions and JSON/Markdown exports
 - ADR Studio for deterministic, editable architecture decision records and Markdown, PDF and JSON exports
 - Source and code-file mappings
 - Chronological decision timelines
@@ -155,7 +157,7 @@ ollama serve
 1. Open `/import`.
 2. Seed the fictional `acme-inc/payment-service` demo repository.
 3. Confirm that demo data is identified as fictional.
-4. Explore `/decisions`, `/compare`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`. In Decision Comparison Studio, choose a repository, search for two or three decisions, and compare their recovered status, confidence, evidence verification, alternatives, constraints and linked files. Export the comparison as Markdown.
+4. Explore `/decisions`, `/compare`, `/workspace`, `/code`, `/relationships`, `/timeline`, `/evidence` and `/radar`. In Decision Comparison Studio, choose a repository, search for two or three decisions, and compare their recovered status, confidence, evidence verification, alternatives, constraints and linked files. Export the comparison as Markdown.
 5. Use `/sandbox` or `/prior-art` to test proposal analysis.
 6. Reset demo data only after confirming the reset action.
 
@@ -168,6 +170,12 @@ The document is generated deterministically from the decision detail API; ADR St
 Use the export controls to download `.md`, `.pdf` (with source links), or `.json` (including decision metadata and separately classified verified and unverified evidence). Filenames include the ADR identifier and a title slug.
 
 The [generated ADR example](docs/examples/ADR-0001-postgresql-for-acid-transaction-isolation.md) was produced from decision #1 in the fictional `acme-inc/payment-service` demo repository using the same deterministic generator.
+
+## My Workspace
+
+Open `/workspace` to review saved decisions, create named collections, add personal notes, search and filter saved records, and export saved decision details and notes as JSON or Markdown. Decisions can be bookmarked from Decision Explorer or their detail pages. Recently viewed records are added only when a decision detail successfully loads through normal navigation; mock fixtures and search results are not recorded as visits.
+
+My Workspace is **browser-local, not a synchronized personal account**. Only saved decision IDs, collection membership, personal notes and recent-visit timestamps are stored in this browser's `localStorage`; recovered decisions and evidence continue to come from the DecisionVault API. Personal notes are exported and displayed separately from recovered decision text and verified evidence. Browser-local workspace data is not available on other browsers or devices and can be removed by clearing this site's storage.
 
 ## Commands and testing
 

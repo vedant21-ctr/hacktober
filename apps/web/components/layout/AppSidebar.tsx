@@ -22,6 +22,7 @@ import {
   MessageSquareText,
   FolderKanban,
   Scale,
+  Bookmark,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -38,6 +39,7 @@ const groups = [
     label: 'Workspace',
     items: [
       { name: 'Overview', href: '/', icon: LayoutDashboard },
+      { name: 'My Workspace', href: '/workspace', icon: Bookmark },
       { name: 'Repositories', href: '/repositories', icon: FolderKanban },
       { name: 'Import Repository', href: '/import', icon: Import },
     ],

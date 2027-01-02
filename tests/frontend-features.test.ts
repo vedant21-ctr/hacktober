@@ -24,6 +24,7 @@ import { EmptyState } from '../apps/web/components/ui/EmptyState';
 import { ErrorAlert } from '../apps/web/components/ui/ErrorAlert';
 import { Spinner } from '../apps/web/components/ui/Spinner';
 import { DecisionCard } from '../apps/web/components/decisions/DecisionCard';
+import MyWorkspacePage from '../apps/web/app/workspace/page';
 import { EvidenceLedger } from '../apps/web/components/decisions/EvidenceLedger';
 import { AlternativesList } from '../apps/web/components/decisions/AlternativesList';
 import { CodeConnections } from '../apps/web/components/decisions/CodeConnections';
@@ -49,11 +50,19 @@ describe('Frontend Shell & Layout Components', () => {
       }),
     );
     expect(html).toContain('Overview');
+    expect(html).toContain('My Workspace');
     expect(html).toContain('Decision Explorer');
     expect(html).toContain('Decision Comparison');
     expect(html).toContain('Import Repository');
     expect(html).toContain('Proposal Sandbox');
     expect(html).toContain('gemma4:e4b');
+  });
+
+  it('labels My Workspace as browser-local before any saved data is loaded', () => {
+    const html = renderToStaticMarkup(React.createElement(MyWorkspacePage));
+    expect(html).toContain('My Workspace');
+    expect(html).toContain('Browser-local');
+    expect(html).toContain('not synchronized');
   });
 
   it('renders AppHeader with repository selector', () => {
