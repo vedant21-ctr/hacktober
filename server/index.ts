@@ -537,7 +537,7 @@ app.get('/api/decisions', standardRateLimiter, (req: Request, res: Response) => 
 
     const offset = (page - 1) * pageSize;
     const selectQuery = `
-      SELECT d.id, d.title, d.status, d.lifecycle, d.summary, d.confidence, s.url as sourceUrl, s.title as sourceTitle
+      SELECT d.id, s.repo_id as repoId, d.title, d.status, d.lifecycle, d.summary, d.confidence, s.url as sourceUrl, s.title as sourceTitle
       FROM decisions d
       JOIN sources s ON d.source_id = s.id
       ${whereClause}
@@ -547,6 +547,7 @@ app.get('/api/decisions', standardRateLimiter, (req: Request, res: Response) => 
 
     const rows = db.prepare(selectQuery).all(...params, pageSize, offset) as Array<{
       id: number;
+      repoId: number | null;
       title: string;
       status: string;
       lifecycle: string;
@@ -568,6 +569,7 @@ app.get('/api/decisions', standardRateLimiter, (req: Request, res: Response) => 
 
       return {
         id: r.id,
+        repoId: r.repoId,
         title: r.title,
         status: r.status,
         lifecycle: r.lifecycle,
@@ -608,7 +610,7 @@ app.get('/api/decisions/:id', standardRateLimiter, (req: Request, res: Response)
     const decRow = db
       .prepare(
         `SELECT d.id, d.source_id, d.title, d.status, d.lifecycle, d.summary, d.confidence, d.confidence_parts,
-                s.url as sourceUrl, s.title as sourceTitle
+                s.repo_id as repoId, s.url as sourceUrl, s.title as sourceTitle
          FROM decisions d
          JOIN sources s ON d.source_id = s.id
          WHERE d.id = ?`,
@@ -616,6 +618,7 @@ app.get('/api/decisions/:id', standardRateLimiter, (req: Request, res: Response)
       .get(id) as
       | {
           id: number;
+          repoId: number | null;
           source_id: number;
           title: string;
           status: string;
@@ -843,6 +846,7 @@ app.get('/api/decisions/:id', standardRateLimiter, (req: Request, res: Response)
 
     const response = {
       id: decRow.id,
+      repoId: decRow.repoId,
       title: decRow.title,
       status: decRow.status,
       lifecycle: decRow.lifecycle,

@@ -21,6 +21,7 @@ import {
   X,
   MessageSquareText,
   FolderKanban,
+  Scale,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -45,6 +46,7 @@ const groups = [
     label: 'Decision Intelligence',
     items: [
       { name: 'Decision Explorer', href: '/decisions', icon: Search },
+      { name: 'Decision Comparison', href: '/compare', icon: Scale },
       { name: 'ADR Studio', href: '/adr-studio', icon: BookText },
       { name: 'Decision Timeline', href: '/timeline', icon: Timer },
       { name: 'Evidence Ledger', href: '/evidence', icon: ShieldCheck },

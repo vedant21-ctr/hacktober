@@ -50,6 +50,7 @@ describe('Frontend Shell & Layout Components', () => {
     );
     expect(html).toContain('Overview');
     expect(html).toContain('Decision Explorer');
+    expect(html).toContain('Decision Comparison');
     expect(html).toContain('Import Repository');
     expect(html).toContain('Proposal Sandbox');
     expect(html).toContain('gemma4:e4b');

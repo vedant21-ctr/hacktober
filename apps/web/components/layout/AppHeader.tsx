@@ -19,6 +19,7 @@ const labels: Record<string, string> = {
   '/repositories': 'Repositories',
   '/import': 'Import Repository',
   '/decisions': 'Decision Explorer',
+  '/compare': 'Decision Comparison',
   '/adr-studio': 'ADR Studio',
   '/timeline': 'Decision Timeline',
   '/evidence': 'Evidence Ledger',
