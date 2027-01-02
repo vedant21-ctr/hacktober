@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import type { DecisionCard, DecisionDetail, Repository } from '@decisionvault/shared/api';
+import { DecisionBookmarkButton } from '../../components/workspace/DecisionBookmarkButton';
 
 export default function DecisionsPage() {
   const [decisions, setDecisions] = useState<DecisionCard[]>([]);
@@ -302,6 +303,11 @@ export default function DecisionsPage() {
                     >
                       Compare
                     </Link>
+                    <DecisionBookmarkButton
+                      decisionId={dec.id}
+                      compact
+                      disabled={process.env.NEXT_PUBLIC_API_MODE === 'mock'}
+                    />
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0 pt-0.5">

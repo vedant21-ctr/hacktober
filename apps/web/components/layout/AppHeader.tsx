@@ -16,6 +16,7 @@ interface AppHeaderProps {
 
 const labels: Record<string, string> = {
   '/': 'Overview',
+  '/workspace': 'My Workspace',
   '/repositories': 'Repositories',
   '/import': 'Import Repository',
   '/decisions': 'Decision Explorer',

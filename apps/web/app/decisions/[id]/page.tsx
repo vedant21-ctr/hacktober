@@ -13,22 +13,32 @@ import { CodeConnections } from '../../../components/decisions/CodeConnections';
 import { TimelineTrail } from '../../../components/decisions/TimelineTrail';
 import { Spinner } from '../../../components/ui/Spinner';
 import { ErrorAlert } from '../../../components/ui/ErrorAlert';
+import { DecisionBookmarkButton } from '../../../components/workspace/DecisionBookmarkButton';
+import { recordDecisionView, updateWorkspaceData } from '../../../lib/workspace-store';
 
 export default function DecisionDetailPage() {
   const params = useParams();
   const idStr = Array.isArray(params?.id) ? params.id[0] : (params?.id as string);
-  const decisionId = Number(idStr) || 12;
+  const decisionId = Number(idStr);
+  const hasValidDecisionId = Number.isSafeInteger(decisionId) && decisionId > 0;
 
   const [decision, setDecision] = useState<DecisionDetailType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [isNotImplemented, setIsNotImplemented] = useState(false);
   const [isFixturePreview, setIsFixturePreview] = useState(false);
+  const [workspaceActivityError, setWorkspaceActivityError] = useState<string | null>(null);
 
   const loadDecision = async (previewFixture = false) => {
     setLoading(true);
     setError(null);
     setIsNotImplemented(false);
+
+    if (!hasValidDecisionId) {
+      setError(new Error('Decision ID must be a positive integer.'));
+      setLoading(false);
+      return;
+    }
 
     if (previewFixture) {
       try {
@@ -47,6 +57,16 @@ export default function DecisionDetailPage() {
       const res = await api.getDecision(decisionId);
       setDecision(res);
       setIsFixturePreview(false);
+      if (process.env.NEXT_PUBLIC_API_MODE !== 'mock') {
+        try {
+          updateWorkspaceData((current) => recordDecisionView(current, decisionId));
+          setWorkspaceActivityError(null);
+        } catch (err) {
+          setWorkspaceActivityError(
+            err instanceof Error ? err.message : 'Could not record browser-local recent activity.',
+          );
+        }
+      }
     } catch (err) {
       if (err instanceof ApiNotImplementedError) {
         setIsNotImplemented(true);
@@ -60,7 +80,7 @@ export default function DecisionDetailPage() {
 
   useEffect(() => {
     loadDecision();
-  }, [decisionId]);
+  }, [decisionId, hasValidDecisionId]);
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -149,6 +169,10 @@ export default function DecisionDetailPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
+                <DecisionBookmarkButton
+                  decisionId={decision.id}
+                  disabled={isFixturePreview || process.env.NEXT_PUBLIC_API_MODE === 'mock'}
+                />
                 <Link
                   href={`/adr-studio?decisionId=${decision.id}`}
                   className="inline-flex items-center gap-1.5 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-200 transition-colors hover:border-indigo-400/50 hover:bg-indigo-500/15"
@@ -179,6 +203,11 @@ export default function DecisionDetailPage() {
                   </a>
                 )}
               </div>
+              {workspaceActivityError && (
+                <p role="alert" className="text-xs text-rose-300">
+                  Recent activity was not saved locally: {workspaceActivityError}
+                </p>
+              )}
             </div>
 
             <div>
